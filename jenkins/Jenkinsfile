@@ -1,0 +1,22 @@
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Verify GitHub Connection') {
+            steps {
+                sh '''
+                    echo "Repository successfully cloned!"
+                    git remote -v
+                    git log -1 --oneline
+                '''
+            }
+        }
+    }
+}
