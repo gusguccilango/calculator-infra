@@ -43,15 +43,28 @@ pipeline {
         AWS_DEFAULT_REGION = 'us-east-2'
     }
 
-    stages {
+    //stages {
+    //    stage('Verify AWS Authentication') {
+    //        steps {
+    //            withCredentials([aws(credentialsId: 'aws-credential-cli')]) {
+    //                sh 'aws sts get-caller-identity'
+    //            }
+    //        }
+    //    }
+//
         stage('Verify AWS Authentication') {
             steps {
-                withCredentials([aws(credentialsId: 'aws-credential-cli')]) {
+                withCredentials([[
+                    $class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: 'aws-credential-cli',
+                    accessKeyVariable: 'AWS_ACCESS_KEY_ID',
+                    secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'
+                ]]) {
                     sh 'aws sts get-caller-identity'
                 }
             }
-        }
-
+        }    
+    
         stage('Create EC2 Instance') {
             steps {
                 withCredentials([aws(credentialsId: 'aws-credential-cli')]) {
