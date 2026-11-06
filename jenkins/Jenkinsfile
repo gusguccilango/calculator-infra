@@ -1,20 +1,64 @@
-
+//
+//pipeline {
+//    agent any
+//
+//    environment {
+//        AWS_DEFAULT_REGION = 'us-east-2'
+//        STACK_NAME = 'cloudformationec2'
+//        TEMPLATE_FILE = 'infrastructure/cloudformation/stacks/compute.yaml'
+//    }
+//
+//    stages {
+//        stage('Checkout') {
+//            steps {
+//                checkout scm
+//            }
+//        }
+//
+//        stage('Verify AWS CLI') {
+//            steps {
+//                sh '''
+//                    aws --version
+//                    aws sts get-caller-identity
+//                '''
+//            }
+//        }
+//
+//        stage('Validate CloudFormation') {
+//            steps {
+//                sh '''
+//                    aws cloudformation validate-template \
+//                      --template-body "file://$TEMPLATE_FILE" \
+//                      --region "$AWS_DEFAULT_REGION"
+//                '''
+//            }
+//        }
+//    }
+//}
 pipeline {
     agent any
 
+    environment {
+        AWS_DEFAULT_REGION = 'us-east-2'
+    }
+
     stages {
-        stage('Checkout') {
+        stage('Verify AWS Authentication') {
             steps {
-                checkout scm
+                sh 'aws sts get-caller-identity'
             }
         }
 
-        stage('Verify GitHub Connection') {
+        stage('Create EC2 Instance') {
             steps {
                 sh '''
-                    echo "Repository successfully cloned!"
-                    git remote -v
-                    git log -1 --oneline
+                    aws ec2 run-instances \
+                        --image-id ami-0e68dc81dc36750a1 \
+                        --count 1 \
+                        --instance-type t3.micro \
+                        --key-name AsustoAWS \
+                        --subnet-id subnet-04f9a20c5bdaa6a22 \
+                        --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=EC2FromJENKINS}]'
                 '''
             }
         }
