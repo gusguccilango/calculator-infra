@@ -46,7 +46,7 @@ pipeline {
     stages {
         stage('Verify AWS Authentication') {
             steps {
-                withCredentials([aws(credentialsId: 'AWS_Jenkins_User')]) {
+                withCredentials([aws(credentialsId: 'jenkinsuser')]) {
                     sh 'aws sts get-caller-identity'
                 }
             }
@@ -54,7 +54,7 @@ pipeline {
 
         stage('Create EC2 Instance') {
             steps {
-                withCredentials([aws(credentialsId: 'AWS_Jenkins_User')]) {
+                withCredentials([aws(credentialsId: 'jenkinsuser')]) {
                     sh '''
                         aws ec2 run-instances \
                             --image-id ami-0e68dc81dc36750a1 \
