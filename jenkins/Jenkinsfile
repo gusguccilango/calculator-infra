@@ -43,15 +43,7 @@ pipeline {
         AWS_DEFAULT_REGION = 'us-east-2'
     }
 
-    //stages {
-    //    stage('Verify AWS Authentication') {
-    //        steps {
-    //            withCredentials([aws(credentialsId: 'aws-credential-cli')]) {
-    //                sh 'aws sts get-caller-identity'
-    //            }
-    //        }
-    //    }
-//
+    stages {
         stage('Verify AWS Authentication') {
             steps {
                 withCredentials([[
@@ -60,14 +52,21 @@ pipeline {
                     accessKeyVariable: 'AWS_ACCESS_KEY_ID',
                     secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'
                 ]]) {
-                    sh 'aws sts get-caller-identity'
+                    sh '''
+                        aws sts get-caller-identity
+                    '''
                 }
             }
-        }    
-    
+        }
+
         stage('Create EC2 Instance') {
             steps {
-                withCredentials([aws(credentialsId: 'aws-credential-cli')]) {
+                withCredentials([[
+                    $class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: 'aws-credential-cli',
+                    accessKeyVariable: 'AWS_ACCESS_KEY_ID',
+                    secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'
+                ]]) {
                     sh '''
                         aws ec2 run-instances \
                             --image-id ami-0e68dc81dc36750a1 \
@@ -75,10 +74,22 @@ pipeline {
                             --instance-type t3.micro \
                             --key-name AsustoAWS \
                             --subnet-id subnet-04f9a20c5bdaa6a22 \
-                            --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=EC2FromJENKINS}]'
+                            --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=EC2FromJENKINS}]' \
+                            --query 'Instances[0].InstanceId' \
+                            --output text
                     '''
                 }
             }
+        }
+    }
+
+    post {
+        success {
+            echo 'AWS EC2 deployment completed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check the Jenkins console output.'
         }
     }
 }
