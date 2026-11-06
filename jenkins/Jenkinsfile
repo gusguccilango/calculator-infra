@@ -35,6 +35,7 @@
 //        }
 //    }
 //}
+
 pipeline {
     agent any
 
@@ -45,23 +46,25 @@ pipeline {
     stages {
         stage('Verify AWS Authentication') {
             steps {
-                withCredentials([aws(credentialsId: 'jenkinsuser')])
-                sh 'aws sts get-caller-identity'
+                withCredentials([aws(credentialsId: 'AWS_Jenkins_User')]) {
+                    sh 'aws sts get-caller-identity'
+                }
             }
         }
 
         stage('Create EC2 Instance') {
             steps {
-                withCredentials([aws(credentialsId: 'jenkinsuser')])
-                sh '''
-                    aws ec2 run-instances \
-                        --image-id ami-0e68dc81dc36750a1 \
-                        --count 1 \
-                        --instance-type t3.micro \
-                        --key-name AsustoAWS \
-                        --subnet-id subnet-04f9a20c5bdaa6a22 \
-                        --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=EC2FromJENKINS}]'
-                '''
+                withCredentials([aws(credentialsId: 'AWS_Jenkins_User')]) {
+                    sh '''
+                        aws ec2 run-instances \
+                            --image-id ami-0e68dc81dc36750a1 \
+                            --count 1 \
+                            --instance-type t3.micro \
+                            --key-name AsustoAWS \
+                            --subnet-id subnet-04f9a20c5bdaa6a22 \
+                            --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=EC2FromJENKINS}]'
+                    '''
+                }
             }
         }
     }
