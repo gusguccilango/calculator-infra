@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Addition Calculator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 4rem auto; padding: 0 1rem; }
+    h1 { text-align: center; margin-bottom: 2rem; color: #fafafa; }
+    .card { border: 1px solid #fafafa; border-radius: 8px; padding: 1.5rem; background-color: #0f0e0edc;}
+    .row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .outputtext { color: #fafafa; }
+    input { width: 100%; padding: 0.5rem; font-size: 1rem; }
+    input::-webkit-inner-spin-button,
+    input::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+    }
+    button { width: 100%; padding: 0.6rem; font-size: 1rem; cursor: pointer; }
+    #output { margin-top: 1rem; font-weight: bold; font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Addition Only Calculator</h1>
+    <form id="calc-form" class="calc-form">
+      <div class="row">
+        <input type="number" step="any" id="op1" placeholder="Number 1" required />
+        <input type="number" step="any" id="op2" placeholder="Number 2" required />
+      </div>
+      <button type="submit">Add</button>
+    </form>
+    <div id="output" class="outputtext"></div>
+  </div>
+  <script src="js/app.js"></script>
+</body>
+</html>
