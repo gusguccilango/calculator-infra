@@ -21,7 +21,7 @@ document.getElementById("calc-form").addEventListener("submit", async (event) =>
     //document.getElementById("output").textContent = `Result: ${result}`;
 
     const response = await fetch(
-            "http://localhost:3000/add",
+            "http://18.218.151.185:3000/add",
             {
                 method: "POST",
                 headers: {
