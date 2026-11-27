@@ -1,2 +1,85 @@
 # calculator-infra
 This is repo related with Cloud Formation Work to deploy an EC2 inside the AWS
+# How to run this code
+Run node backend/app.js
+# Steps to create an Front End Image
+docker build -t calculator-frontend ./frontend
+# Steps to create a container
+docker container run --name calculator-frontend -p 8080:80 calculator-frontend
+# How to get into the container 
+docker exec -it calculator-postgres psql \
+-U calculator_user \
+-d calculator
+SELECT * FROM calculations;
+
+#Commands 
+\l
+\dt
+\q
+
+# Steps to create the backend container
+docker build -t calculator-backend ./backend
+# Steps to create a container
+docker run -d \
+  --name calculator-backend \
+  -p 3000:3000 \
+  calculator-backend
+
+#Steps to check the logs
+docker logs calculator-backend
+# Connect backend container to the same network
+docker network connect calculator-network calculator-backend
+
+# Database Container
+# Create Network
+docker network create calculator-network
+# Create Container
+docker run -d \
+  --name calculator-postgres \
+  --network calculator-network \
+  -e POSTGRES_DB=calculator \
+  -e POSTGRES_USER=calculator_user \
+  -e POSTGRES_PASSWORD=calculator_password \
+  -p 5432:5432 \
+  -v calculator-postgres-data:/var/lib/postgresql/data \
+  postgres:17
+
+  # SQL STATEMENT TO CREATE THE TABLE
+CREATE TABLE calculations (
+    id SERIAL PRIMARY KEY,
+    number1 NUMERIC NOT NULL,
+    number2 NUMERIC NOT NULL,
+    result NUMERIC NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+# Get into psql container
+ docker exec -it calculator-postgres \             
+  psql -U calculator_user -d calculator
+# Check Network in Docker
+docker network ls
+# Check if a container is associated with a network  
+docker inspect calculator-postgres \
+  --format '{{json .NetworkSettings.Networks}}'
+
+# Connect the calculator Database into claculator-network
+docker network connect calculator-network calculator-postgres
+
+
+# Test ssh connection
+ssh -vvv -o ConnectTimeout=10 \
+  -i "AsustoAWS.pem" \
+  ubuntu@18.119.125.11
+
+
+# Git
+git config --global user.name "GusFromEc2"
+git config --global user.email "gmabuap@gmail.com"
+
+# Install Docker
+sudo apt install -y docker.io
+sudo systemctl enable --now docker
+
+# Add docker 
+sudo usermod -aG docker "$USER" - Add current linux user to docker group, permits the user to communicate with the docker daemon
+newgrp docker
