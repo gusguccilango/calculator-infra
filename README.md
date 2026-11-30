@@ -45,17 +45,17 @@ docker run -d \
   postgres:17
 
   # SQL STATEMENT TO CREATE THE TABLE
-CREATE TABLE calculations (
-    id SERIAL PRIMARY KEY,
-    number1 NUMERIC NOT NULL,
-    number2 NUMERIC NOT NULL,
-    result NUMERIC NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+docker compose build frontend
+docker compose up -d --no-deps frontend
 
 # Get into psql container
- docker exec -it calculator-postgres \             
-  psql -U calculator_user -d calculator
+ docker exec -it postgres-container psql -U calculator_user -d calculator
+
+# Execute directly
+docker exec calculator-postgres \
+  psql -U calculator_user -d calculator \
+  -c 'SELECT * FROM public.calculations ORDER BY id DESC;'
+
 # Check Network in Docker
 docker network ls
 # Check if a container is associated with a network  
@@ -88,3 +88,22 @@ newgrp docker
 curl -X POST http://localhost:3000/add \
   -H "Content-Type: application/json" \
   -d '{"number1":10,"number2":5}'
+
+# Install docker compose
+  sudo apt update
+  sudo apt install -y docker-compose
+
+# run docker compose
+docker compose up -d
+docker compose version
+# Remove container and images except the persistant data
+docker compose down --rmi all
+# Remove containers and keep images
+docker compose down
+
+# Recreate a specific image
+docker compose build frontend
+
+# Create container
+docker compose up -d --no-deps frontend
+Si algo cambio actualiza el contenedor sino existe el contenedor lo crea

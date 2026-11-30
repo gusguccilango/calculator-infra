@@ -37,6 +37,9 @@ services:
 networks:
   calculator-network:
     name: calculator-network
+    external: true
 
 volumes:
   calculator-postgres-data:
+    name: calculator-postgres-data
+    external: true
