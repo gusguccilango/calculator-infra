@@ -96,6 +96,7 @@ pipeline {
                 withCredentials([
                     sshUserPrivateKey(
                         credentialsId: 'ec2-ssh-key-2',
+                        keyFileVariable: 'EC2_KEY',
                         usernameVariable: 'EC2_USER'
                         //there's no keyfile
                         // use EC2_USER parameter for SSH username
