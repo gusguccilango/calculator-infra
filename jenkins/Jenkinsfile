@@ -114,6 +114,7 @@ pipeline {
                             -i "$EC2_KEY" \
                             "$EC2_USER@$EC2_HOST" \
                             "
+                                echo "Executing remote commands"
                                 echo "SSH connection successful"
                                 cd '$DEPLOY_DIR'
                                 git fetch origin
