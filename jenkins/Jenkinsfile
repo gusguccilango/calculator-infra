@@ -97,12 +97,16 @@ pipeline {
             }
         }
 
-        stage('Deploy with Docker Compose') {
+        stage('Test SSH Connection') {
             steps {
                 withCredentials([
                     sshUserPrivateKey(
                         credentialsId: 'ec2-ssh-key',
-                        keyFileVariable: 'EC2_KEY'
+                        usernameVariable: 'EC2_USER'
+                        //there's no keyfile
+                        // use EC2_USER parameter for SSH username
+                        
+                        // no passphrase
                     )
                 ]) {
                     sh '''
