@@ -78,12 +78,6 @@ pipeline {
         )
 
         string(
-            name: 'DEPLOY_BRANCH',
-            defaultValue: 'main',
-            description: 'Git branch deployed on EC2'
-        )
-
-        string(
             name: 'DEPLOY_DIR',
             defaultValue: '/home/admin/calculatorfolder/calculator-infra',
             description: 'Repository location on EC2'
