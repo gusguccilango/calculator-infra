@@ -83,3 +83,8 @@ sudo systemctl enable --now docker
 # Add docker 
 sudo usermod -aG docker "$USER" - Add current linux user to docker group, permits the user to communicate with the docker daemon
 newgrp docker
+
+# Inserting values directly
+curl -X POST http://localhost:3000/add \
+  -H "Content-Type: application/json" \
+  -d '{"number1":10,"number2":5}'
