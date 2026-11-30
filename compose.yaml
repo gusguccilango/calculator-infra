@@ -1,0 +1,42 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+    container_name: calculator-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    container_name: calculator-backend
+    ports:
+      - "3000:3000"
+    networks:
+      - calculator-network
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17
+    container_name: calculator-postgres
+    environment:
+      POSTGRES_DB: calculator
+      POSTGRES_USER: calculator_user
+      POSTGRES_PASSWORD: calculator_password
+    volumes:
+      - calculator-postgres-data:/var/lib/postgresql/data
+    networks:
+      - calculator-network
+    restart: unless-stopped
+
+networks:
+  calculator-network:
+    name: calculator-network
+
+volumes:
+  calculator-postgres-data:

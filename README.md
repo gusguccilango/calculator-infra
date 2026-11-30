@@ -3,9 +3,9 @@ This is repo related with Cloud Formation Work to deploy an EC2 inside the AWS
 # How to run this code
 Run node backend/app.js
 # Steps to create an Front End Image
-docker build -t calculator-frontend ./frontend
+docker build -t image-frontend ./frontend
 # Steps to create a container
-docker container run --name calculator-frontend -p 8080:80 calculator-frontend
+docker container run --name calculator-frontend -p 8080:80 image-frontend
 # How to get into the container 
 docker exec -it calculator-postgres psql \
 -U calculator_user \
