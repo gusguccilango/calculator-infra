@@ -115,10 +115,10 @@ pipeline {
                             "$EC2_USER@$EC2_HOST" \
                             "
                                 echo "SSH connection successful"
-                                cd '$DEPLOY_DIR' &&
-                                git fetch origin &&
-                                git checkout '$DEPLOY_BRANCH' &&
-                                git pull origin '$DEPLOY_BRANCH' &&
+                                cd '$DEPLOY_DIR'
+                                git fetch origin
+                                git checkout '$DEPLOY_BRANCH'
+                                git pull origin '$DEPLOY_BRANCH'
                                 docker compose up -d --build                                
                             "
                     '''
