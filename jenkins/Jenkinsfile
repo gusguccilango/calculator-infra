@@ -82,6 +82,11 @@ pipeline {
             defaultValue: '/home/admin/calculatorfolder/calculator-infra',
             description: 'Repository location on EC2'
         )
+        string(
+            name: 'DEPLOY_BRANCH',
+            defaultValue: 'feat/gma/webpage001-initialize-setuo',
+            description: 'Git branch deployed on EC2'
+        )
     }
 
     stages {
@@ -99,8 +104,7 @@ pipeline {
                         keyFileVariable: 'EC2_KEY',
                         usernameVariable: 'EC2_USER'
                         //there's no keyfile
-                        // use EC2_USER parameter for SSH username
-                        
+                        // use EC2_USER parameter for SSH username                        
                         // no passphrase
                     )
                 ]) {
@@ -110,7 +114,12 @@ pipeline {
                             -i "$EC2_KEY" \
                             "$EC2_USER@$EC2_HOST" \
                             "
-                                pwd
+                                echo "SSH connection successful"
+                                cd '$DEPLOY_DIR' &&
+                                git fetch origin &&
+                                git checkout '$DEPLOY_BRANCH' &&
+                                git pull origin '$DEPLOY_BRANCH' &&
+                                docker compose up -d --build                                
                             "
                     '''
                 }

@@ -107,3 +107,6 @@ docker compose build frontend
 # Create container
 docker compose up -d --no-deps frontend
 Si algo cambio actualiza el contenedor sino existe el contenedor lo crea
+
+# Connect using private file
+ssh -i ~/.ssh/my-key.pem ec2-user@54.123.45.67
