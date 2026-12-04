@@ -5,6 +5,8 @@ services:
     container_name: frontend-container
     ports:
       - "8080:80"
+    networks:
+      - calculator-network
     depends_on:
       - backend
     restart: unless-stopped
@@ -14,7 +16,7 @@ services:
       context: ./backend
     container_name: backend-container
     ports:
-      - "3000:3000"
+      - "3000"
     networks:
       - calculator-network
     depends_on:

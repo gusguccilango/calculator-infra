@@ -20,9 +20,7 @@ document.getElementById("calc-form").addEventListener("submit", async (event) =>
     // Display result Classic only Browser
     //document.getElementById("output").textContent = `Result: ${result}`;
 
-    const response = await fetch(
-            "http://77.114.40.161:3000/add",
-            {
+    const response = await fetch("/api/add", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -31,8 +29,7 @@ document.getElementById("calc-form").addEventListener("submit", async (event) =>
                     number1,
                     number2
                 })
-            }
-        );
+            });
 
         const data = await response.json();
         document.getElementById("output").textContent =
