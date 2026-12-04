@@ -116,7 +116,31 @@ pipeline {
                             "
                                 echo "Executing remote commands"
                                 echo "SSH connection successful"
-                                cd '$DEPLOY_DIR'
+                                pwd                              
+                            "
+                    '''
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(
+                        credentialsId: 'ec2-ssh-key-2',
+                        keyFileVariable: 'EC2_KEY',
+                        usernameVariable: 'EC2_USER'
+                        //there's no keyfile
+                        // use EC2_USER parameter for SSH username                        
+                        // no passphrase
+                    )
+                ]) {
+                    sh '''
+                        ssh \
+                            -o StrictHostKeyChecking=accept-new \
+                            -i "$EC2_KEY" \
+                            "$EC2_USER@$EC2_HOST" \
+                            "
                                 git fetch origin
                                 git checkout '$DEPLOY_BRANCH'
                                 git pull origin '$DEPLOY_BRANCH'
