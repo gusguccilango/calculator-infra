@@ -67,7 +67,7 @@ pipeline {
     parameters {
         string(
             name: 'EC2_HOST',
-            defaultValue: '3.139.79.121',
+            defaultValue: '172.31.60.211',
             description: 'Public IP address of the EC2 instance'
         )
 
@@ -141,6 +141,8 @@ pipeline {
                             -i "$EC2_KEY" \
                             "$EC2_USER@$EC2_HOST" \
                             "
+                                echo "Starting Docker Compose"
+                                cd '$DEPLOY_DIR'
                                 git fetch origin
                                 git checkout '$DEPLOY_BRANCH'
                                 git pull origin '$DEPLOY_BRANCH'
