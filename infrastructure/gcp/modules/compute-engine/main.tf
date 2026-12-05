@@ -1,9 +1,3 @@
-resource "google_service_account" "calculator_vm" {
-  account_id   = "calculator-vm-${var.environment}"
-  display_name = "Calculator VM ${var.environment}"
-  project      = var.project_id
-}
-
 resource "google_compute_instance" "calculator" {
   name         = "calculator-${var.environment}"
   project      = var.project_id
@@ -26,18 +20,14 @@ resource "google_compute_instance" "calculator" {
     access_config {}
   }
 
-  metadata_startup_script = <<-EOT
-    #!/bin/bash
-    set -eu
-    apt-get update
-    apt-get install -y docker.io docker-compose-plugin git
-    systemctl enable --now docker
-  EOT
+  #metadata_startup_script = <<-EOT
+  #  #!/bin/bash
+  #  set -eu
+  #  apt-get update
+  #  apt-get install -y docker.io docker-compose-plugin git
+  #  systemctl enable --now docker
+  #EOT
 
-  service_account {
-    email  = google_service_account.calculator_vm.email
-    scopes = ["cloud-platform"]
-  }
 }
 
 resource "google_compute_firewall" "frontend" {
