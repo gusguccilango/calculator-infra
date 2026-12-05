@@ -1,0 +1,13 @@
+project_id   = "replace-with-dev-project-id"
+region       = "us-central1"
+environment  = "dev"
+subnet_cidr  = "10.20.0.0/24"
+compute_zone = "us-central1-a"
+
+compute_machine_type           = "e2-micro"
+compute_boot_disk_size         = 20
+compute_frontend_source_ranges = ["0.0.0.0/0"]
+
+database_tier  = "db-f1-micro"
+frontend_image = "us-central1-docker.pkg.dev/replace-with-dev-project-id/calculator-dev/frontend:latest"
+backend_image  = "us-central1-docker.pkg.dev/replace-with-dev-project-id/calculator-dev/backend:latest"
