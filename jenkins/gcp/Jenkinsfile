@@ -1,0 +1,177 @@
+//pipeline {
+//    agent any
+//
+//    parameters {
+//        choice(
+//            name: 'ENVIRONMENT',
+//            choices: ['dev', 'prod'],
+//            description: 'Terraform parameter environment to deploy'
+//        )
+//        string(
+//            name: 'GCP_CREDENTIALS_ID',
+//            defaultValue: 'gcp-terraform-credentials',
+//            description: 'Jenkins Secret File containing a GCP service-account JSON key'
+//        )
+//        string(
+//            name: 'TF_STATE_BUCKET',
+//            defaultValue: 'bucketgcpgdc',
+//            description: 'Existing GCS bucket used for Terraform state'
+//        )
+//        string(
+//            name: 'TF_STATE_PREFIX',
+//            defaultValue: 'calculator',
+//            description: 'GCS prefix containing the environment state'
+//        )
+//        booleanParam(
+//            name: 'APPLY_CHANGES',
+//            defaultValue: false,
+//            description: 'Allow the approved Terraform plan to be applied'
+//        )
+//    }
+//
+//    environment {
+//        TF_IN_AUTOMATION = 'true'
+//        TF_INPUT = 'false'
+//        TF_ROOT = 'infrastructure/gcp'
+//        TF_PLAN_FILE = "tfplan-${params.ENVIRONMENT}"
+//    }
+//
+//    stages {
+//        stage('Validate inputs and tools') {
+//            steps {
+//                script {
+//                    if (!params.TF_STATE_BUCKET?.trim()) {
+//                        error('TF_STATE_BUCKET is required. Terraform state must be stored in GCS.')
+//                    }
+//                }
+//
+//                sh '''
+//                    set -eu
+//                    test -f "$TF_ROOT/params/$ENVIRONMENT/terraform.tfvars"
+//                    terraform version
+//                '''
+//            }
+//        }
+//
+//        stage('Initialize and validate') {
+//            steps {
+//                withCredentials([
+//                    file(
+//                        credentialsId: "${params.GCP_CREDENTIALS_ID}",
+//                        variable: 'GOOGLE_APPLICATION_CREDENTIALS'
+//                    )
+//                ]) {
+//                    dir("${env.TF_ROOT}") {
+//                        sh '''
+//                            set -eu
+//                            terraform fmt -check -recursive
+//                            terraform init -reconfigure \
+//                                -backend-config="bucket=$TF_STATE_BUCKET" \
+//                                -backend-config="prefix=$TF_STATE_PREFIX/$ENVIRONMENT"
+//                            terraform validate
+//                        '''
+//                    }
+//                }
+//            }
+//        }
+//
+//        stage('Plan') {
+//            steps {
+//                withCredentials([
+//                    file(
+//                        credentialsId: "${params.GCP_CREDENTIALS_ID}",
+//                        variable: 'GOOGLE_APPLICATION_CREDENTIALS'
+//                    )
+//                ]) {
+//                    dir("${env.TF_ROOT}") {
+//                        sh '''
+//                            set -eu
+//                            terraform plan \
+//                                -var-file="params/$ENVIRONMENT/terraform.tfvars" \
+//                                -out="$TF_PLAN_FILE" \
+//                                -no-color
+//                        '''
+//                        archiveArtifacts artifacts: "${env.TF_PLAN_FILE}", fingerprint: true
+//                    }
+//                }
+//            }
+//        }
+//
+//        stage('Approve apply') {
+//            when {
+//                expression { params.APPLY_CHANGES }
+//            }
+//            steps {
+//                input message: "Apply the reviewed ${params.ENVIRONMENT} Terraform plan?"
+//            }
+//        }
+//
+//        stage('Apply') {
+//            when {
+//                expression { params.APPLY_CHANGES }
+//            }
+//            steps {
+//                withCredentials([
+//                    file(
+//                        credentialsId: "${params.GCP_CREDENTIALS_ID}",
+//                        variable: 'GOOGLE_APPLICATION_CREDENTIALS'
+//                    )
+//                ]) {
+//                    dir("${env.TF_ROOT}") {
+//                        sh '''
+//                            set -eu
+//                            test -f "$TF_PLAN_FILE"
+//                            terraform apply -auto-approve -no-color "$TF_PLAN_FILE"
+//                            terraform output -no-color
+//                        '''
+//                    }
+//                }
+//            }
+//        }
+//    }
+//
+//    post {
+//        always {
+//            sh 'rm -f infrastructure/gcp/tfplan-dev infrastructure/gcp/tfplan-prod'
+//        }
+//        success {
+//            echo "GCP ${params.ENVIRONMENT} Terraform pipeline completed."
+//        }
+//        failure {
+//            echo 'GCP Terraform pipeline failed. Review validation, plan, approval, or apply output.'
+//        }
+//    }
+//}
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Test GitHub connection') {
+            steps {
+                git(
+                    branch: 'main',
+                    url: 'https://github.com/gusguccilango/calculator-infra.git',
+                    credentialsId: 'github-pat'
+                )
+            }
+        }
+
+        stage('Verify checkout') {
+            steps {
+                sh '''
+                    set -eu
+
+                    echo "Repository revision:"
+                    git rev-parse HEAD
+
+                    echo "Main files:"
+                    ls -la
+
+                    echo "Remote origin:"
+                    git remote -v
+                '''
+            }
+        }
+    }
+}

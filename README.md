@@ -110,3 +110,16 @@ Si algo cambio actualiza el contenedor sino existe el contenedor lo crea
 
 # Connect using private file
 ssh -i ~/.ssh/my-key.pem ec2-user@54.123.45.67
+
+#### Terraform. Commands ###
+### GCP Commands ###
+# Set project
+gcloud config set project gcp-calculator-516805
+gcloud config get-value project
+# authenticate
+gcloud auth application-default login
+
+#Use remote tfstate
+terraform init -reconfigure \
+  -backend-config="bucket=bucketgcpgdc" \
+  -backend-config="prefix=calculator/dev"
