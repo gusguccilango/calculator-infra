@@ -38,52 +38,6 @@ variable "compute_frontend_source_ranges" {
 }
 
 variable "subnet_cidr" {
-  description = "CIDR for the Cloud Run direct-VPC subnet."
+  description = "CIDR for the Compute Engine subnet."
   type        = string
-}
-
-variable "database_tier" {
-  description = "Cloud SQL machine tier."
-  type        = string
-}
-
-variable "database_availability_type" {
-  description = "Cloud SQL availability type: ZONAL or REGIONAL."
-  type        = string
-  default     = "ZONAL"
-}
-
-variable "database_deletion_protection" {
-  type    = bool
-  default = true
-}
-
-variable "frontend_image" {
-  description = "Full Artifact Registry frontend image reference."
-  type        = string
-}
-
-variable "backend_image" {
-  description = "Full Artifact Registry backend image reference."
-  type        = string
-}
-
-variable "frontend_min_instances" {
-  type    = number
-  default = 0
-}
-
-variable "frontend_max_instances" {
-  type    = number
-  default = 3
-}
-
-variable "backend_min_instances" {
-  type    = number
-  default = 0
-}
-
-variable "backend_max_instances" {
-  type    = number
-  default = 10
 }
