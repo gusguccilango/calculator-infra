@@ -45,14 +45,22 @@ docker run -d \
   postgres:17
 
   # SQL STATEMENT TO CREATE THE TABLE
+CREATE TABLE IF NOT EXISTS calculations (
+    id BIGSERIAL PRIMARY KEY,
+    number1 DOUBLE PRECISION NOT NULL,
+    number2 DOUBLE PRECISION NOT NULL,
+    result DOUBLE PRECISION NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 docker compose build frontend
 docker compose up -d --no-deps frontend
 
 # Get into psql container
- docker exec -it postgres-container psql -U calculator_user -d calculator
+sudo docker exec -it postgres-container psql -U calculator_user -d calculator
 
 # Execute directly
-docker exec calculator-postgres \
+sudo docker exec postgres-container \
   psql -U calculator_user -d calculator \
   -c 'SELECT * FROM public.calculations ORDER BY id DESC;'
 
@@ -159,3 +167,5 @@ sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin dock
 
 # Install gitsudo  apt-get install git
 sudo  apt-get install git
+
+# sudo docker commands

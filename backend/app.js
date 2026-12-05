@@ -11,7 +11,7 @@ console.log("Starting Connection to PostgreSQL")
 const client = new Client({
     host: "calculator-postgres",
     port: 5432,
-    database: "calculator",
+    database: "postgres",
     user: "calculator_user",
     password: "calculator_password"
 });
