@@ -32,7 +32,7 @@ app.post("/add", (req, res) => {
     console.log("Request body:");
     console.log(req.body);
     const { number1, number2 } = req.body;
-    const result = number1 - number2;
+    const result = number1 + number2;
     
     client.query(
         "INSERT INTO calculations (number1, number2, result) VALUES ($1, $2, $3)",
