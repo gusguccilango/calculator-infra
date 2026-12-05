@@ -1,0 +1,190 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(
+            name: 'GCP_CREDENTIALS_ID',
+            defaultValue: 'gcp-terraform-credentials',
+            description: 'Jenkins Secret File containing the GCP service-account JSON key'
+        )
+        string(
+            name: 'GCP_PROJECT_ID',
+            defaultValue: 'gcp-calculator-516805',
+            description: 'GCP project containing the Compute Engine VM'
+        )
+        string(
+            name: 'GCP_ZONE',
+            defaultValue: 'us-central1-a',
+            description: 'Zone containing the application VM'
+        )
+        string(
+            name: 'VM_NAME',
+            defaultValue: 'calculator-dev',
+            description: 'Compute Engine application VM'
+        )
+        string(
+            name: 'DEPLOY_BRANCH',
+            defaultValue: 'feat/gma/webpage001-initialize-setuo',
+            description: 'Branch to deploy on the VM'
+        )
+        string(
+            name: 'DEPLOY_DIR',
+            defaultValue: 'calculator-infra',
+            description: 'Repository directory on the VM'
+        )
+        booleanParam(
+            name: 'DEPLOY_CHANGES',
+            defaultValue: false,
+            description: 'Build and start the Compose application after approval'
+        )
+    }
+
+    environment {
+        CLOUDSDK_CORE_DISABLE_PROMPTS = '1'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Validate tools') {
+            steps {
+                sh '''
+                    set -eu
+                    gcloud version
+                    git --version
+                '''
+            }
+        }
+
+        stage('Authenticate GCP') {
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: "${params.GCP_CREDENTIALS_ID}",
+                        variable: 'GCP_KEY_FILE'
+                    )
+                ]) {
+                    sh '''
+                        set -eu
+                        gcloud auth activate-service-account \
+                            --key-file="$GCP_KEY_FILE"
+                        gcloud config set project "$GCP_PROJECT_ID"
+                    '''
+                }
+            }
+        }
+
+        stage('Verify VM') {
+            steps {
+                sh '''
+                    set -eu
+                    gcloud compute instances describe "$VM_NAME" \
+                        --project="$GCP_PROJECT_ID" \
+                        --zone="$GCP_ZONE" \
+                        --format="value(status)" |
+                        grep -x RUNNING
+                '''
+            }
+        }
+
+        stage('Approve deployment') {
+            when {
+                expression { params.DEPLOY_CHANGES }
+            }
+            steps {
+                input message: "Deploy ${params.DEPLOY_BRANCH} to ${params.VM_NAME}?"
+            }
+        }
+
+        stage('Deploy application') {
+            when {
+                expression { params.DEPLOY_CHANGES }
+            }
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: "${params.GCP_CREDENTIALS_ID}",
+                        variable: 'GCP_KEY_FILE'
+                    )
+                ]) {
+                    sh '''
+                        set -eu
+                        gcloud auth activate-service-account \
+                            --key-file="$GCP_KEY_FILE"
+                        gcloud config set project "$GCP_PROJECT_ID"
+
+                        gcloud compute ssh "$VM_NAME" \
+                            --project="$GCP_PROJECT_ID" \
+                            --zone="$GCP_ZONE" \
+                            --tunnel-through-iap \
+                            --quiet \
+                            --command='
+                                set -eu
+                                app_dir="$HOME/'"$DEPLOY_DIR"'"
+                                if [ ! -d "$app_dir/.git" ]; then
+                                    mkdir -p "$app_dir"
+                                    git clone https://github.com/gusguccilango/calculator-infra.git "$app_dir"
+                                fi
+
+                                cd "$app_dir"
+                                git fetch origin
+                                git checkout "'"$DEPLOY_BRANCH"'"
+                                git pull --ff-only origin "'"$DEPLOY_BRANCH"'"
+                                docker compose up -d --build
+                                docker compose ps
+                            '
+                    '''
+                }
+            }
+        }
+
+        stage('Smoke test') {
+            when {
+                expression { params.DEPLOY_CHANGES }
+            }
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: "${params.GCP_CREDENTIALS_ID}",
+                        variable: 'GCP_KEY_FILE'
+                    )
+                ]) {
+                    sh '''
+                        set -eu
+                        gcloud auth activate-service-account \
+                            --key-file="$GCP_KEY_FILE"
+                        gcloud config set project "$GCP_PROJECT_ID"
+
+                        gcloud compute ssh "$VM_NAME" \
+                            --project="$GCP_PROJECT_ID" \
+                            --zone="$GCP_ZONE" \
+                            --tunnel-through-iap \
+                            --quiet \
+                            --command='
+                                set -eu
+                                curl --fail --show-error --silent http://localhost:8080/ >/dev/null
+                                response=$(curl --fail --show-error --silent \
+                                    -H "Content-Type: application/json" \
+                                    -d '"'"'{"number1":10,"number2":5}'"'"' \
+                                    http://localhost:8080/api/add)
+                                echo "$response"
+                            '
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Application deployment pipeline completed for ${params.VM_NAME}."
+        }
+        failure {
+            echo 'Application deployment failed. Review GCP SSH, Git, Docker Compose, or smoke-test output.'
+        }
+    }
+}
