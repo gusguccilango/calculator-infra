@@ -152,7 +152,7 @@ pipeline {
                 git(
                     branch: 'main',
                     url: 'https://github.com/gusguccilango/calculator-infra.git',
-                    credentialsId: 'github-pat'
+                    credentialsId: 'jenkinsandgithub'
                 )
             }
         }

@@ -123,3 +123,11 @@ gcloud auth application-default login
 terraform init -reconfigure \
   -backend-config="bucket=bucketgcpgdc" \
   -backend-config="prefix=calculator/dev"
+
+
+# Clean large files
+git filter-branch --force \
+  --index-filter \
+  'git rm -r --cached --ignore-unmatch infrastructure/gcp/.terraform' \
+  --prune-empty \
+  origin/feat/gma/webpage001-initialize-setuo..HEAD
