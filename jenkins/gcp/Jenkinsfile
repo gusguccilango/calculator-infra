@@ -147,16 +147,6 @@ pipeline {
     agent any
 
     stages {
-        stage('Test GitHub connection') {
-            steps {
-                git(
-                    branch: 'main',
-                    url: 'https://github.com/gusguccilango/calculator-infra.git',
-                    credentialsId: 'jenkinsandgithub'
-                )
-            }
-        }
-
         stage('Verify checkout') {
             steps {
                 sh '''
@@ -173,5 +163,5 @@ pipeline {
                 '''
             }
         }
-    }
 }
+
