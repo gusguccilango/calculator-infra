@@ -120,7 +120,6 @@ pipeline {
                         gcloud compute ssh "$VM_NAME" \
                             --project="$GCP_PROJECT_ID" \
                             --zone="$GCP_ZONE" \
-                            --tunnel-through-iap \
                             --quiet \
                             --command='
                                 set -eu
@@ -162,7 +161,6 @@ pipeline {
                         gcloud compute ssh "$VM_NAME" \
                             --project="$GCP_PROJECT_ID" \
                             --zone="$GCP_ZONE" \
-                            --tunnel-through-iap \
                             --quiet \
                             --command='
                                 set -eu
