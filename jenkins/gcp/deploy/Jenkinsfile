@@ -123,11 +123,21 @@ pipeline {
                             --tunnel-through-iap \
                             --quiet \
                             --command='
-                                whoami
-                                pwd
-                                docker --version
-                                docker ps -a
-                                docker compose version
+                                set -eu
+                                app_dir="$HOME/'"$DEPLOY_DIR"'"
+
+                                if [ ! -d "$app_dir/.git" ]; then
+                                    mkdir -p "$app_dir"
+                                    git clone https://github.com/gusguccilango/calculator-infra.git "$app_dir"
+                                fi
+
+                                cd "$app_dir"
+                                git fetch origin
+                                git checkout "'"$DEPLOY_BRANCH"'"
+                                git pull --ff-only origin "'"$DEPLOY_BRANCH"'"
+
+                                docker compose up -d --build
+                                docker compose ps
                             '
                     '''
                 }
