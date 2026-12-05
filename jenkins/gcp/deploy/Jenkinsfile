@@ -23,6 +23,16 @@ pipeline {
             description: 'Compute Engine application VM'
         )
         string(
+            name: 'VM_HOST',
+            defaultValue: '34.29.136.213',
+            description: 'Application VM external IP or DNS name'
+        )
+        string(
+            name: 'SSH_CREDENTIALS_ID',
+            defaultValue: 'gcp-vm-ssh-key',
+            description: 'Jenkins SSH private-key credential for the application VM'
+        )
+        string(
             name: 'DEPLOY_BRANCH',
             defaultValue: 'feat/gma/webpage001-initialize-setuo',
             description: 'Branch to deploy on the VM'
@@ -106,22 +116,20 @@ pipeline {
             }
             steps {
                 withCredentials([
-                    file(
-                        credentialsId: "${params.GCP_CREDENTIALS_ID}",
-                        variable: 'GCP_KEY_FILE'
+                    sshUserPrivateKey(
+                        credentialsId: "${params.SSH_CREDENTIALS_ID}",
+                        keyFileVariable: 'SSH_KEY_FILE',
+                        usernameVariable: 'SSH_USERNAME'
                     )
                 ]) {
                     sh '''
                         set -eu
-                        gcloud auth activate-service-account \
-                            --key-file="$GCP_KEY_FILE"
-                        gcloud config set project "$GCP_PROJECT_ID"
-
-                        gcloud compute ssh "$VM_NAME" \
-                            --project="$GCP_PROJECT_ID" \
-                            --zone="$GCP_ZONE" \
-                            --quiet \
-                            --command='
+                        ssh \
+                            -o BatchMode=yes \
+                            -o StrictHostKeyChecking=accept-new \
+                            -i "$SSH_KEY_FILE" \
+                            "$SSH_USERNAME@$VM_HOST" \
+                            '
                                 set -eu
                                 app_dir="$HOME/'"$DEPLOY_DIR"'"
                                 if [ ! -d "$app_dir/.git" ]; then
@@ -147,22 +155,20 @@ pipeline {
             }
             steps {
                 withCredentials([
-                    file(
-                        credentialsId: "${params.GCP_CREDENTIALS_ID}",
-                        variable: 'GCP_KEY_FILE'
+                    sshUserPrivateKey(
+                        credentialsId: "${params.SSH_CREDENTIALS_ID}",
+                        keyFileVariable: 'SSH_KEY_FILE',
+                        usernameVariable: 'SSH_USERNAME'
                     )
                 ]) {
                     sh '''
                         set -eu
-                        gcloud auth activate-service-account \
-                            --key-file="$GCP_KEY_FILE"
-                        gcloud config set project "$GCP_PROJECT_ID"
-
-                        gcloud compute ssh "$VM_NAME" \
-                            --project="$GCP_PROJECT_ID" \
-                            --zone="$GCP_ZONE" \
-                            --quiet \
-                            --command='
+                        ssh \
+                            -o BatchMode=yes \
+                            -o StrictHostKeyChecking=accept-new \
+                            -i "$SSH_KEY_FILE" \
+                            "$SSH_USERNAME@$VM_HOST" \
+                            '
                                 set -eu
                                 curl --fail --show-error --silent http://localhost:8080/ >/dev/null
                                 response=$(curl --fail --show-error --silent \
