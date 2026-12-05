@@ -9,9 +9,9 @@ app.use(express.json());
 console.log("Starting Connection to PostgreSQL")
 //// Database Connection Configuration ////
 const client = new Client({
-    host: "calculator-postgres",
+    host: "postgres",
     port: 5432,
-    database: "postgres",
+    database: "calculator",
     user: "calculator_user",
     password: "calculator_password"
 });
