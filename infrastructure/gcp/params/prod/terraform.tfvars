@@ -1,0 +1,11 @@
+project_id                     = "gcp-calculator-516805"
+region                         = "us-central1"
+environment                    = "prod"
+subnet_cidr                    = "10.30.0.0/24"
+compute_zone                   = "us-central1-a"
+compute_machine_type           = "e2-medium"
+compute_boot_disk_size         = 30
+compute_frontend_source_ranges = ["0.0.0.0/0"]
+#database_tier                  = "db-custom-1-3840"
+#frontend_image                 = "us-central1-docker.pkg.dev/replace-with-prod-project-id/calculator-prod/frontend:latest"
+#backend_image                  = "us-central1-docker.pkg.dev/replace-with-prod-project-id/calculator-prod/backend:latest"
