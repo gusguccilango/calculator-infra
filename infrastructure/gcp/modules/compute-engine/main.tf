@@ -42,6 +42,6 @@ resource "google_compute_firewall" "frontend" {
 
   allow {
     protocol = "tcp"
-    ports    = ["8080"]
+    ports    = ["22", "8080"]
   }
 }
