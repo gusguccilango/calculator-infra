@@ -27,6 +27,11 @@ Before applying:
 6. Run `terraform plan -var-file=params/dev/terraform.tfvars`.
 7. Apply with the same `-var-file` once the plan is approved.
 
+Jenkins infrastructure deployments use `jenkins/gcp/Jenkinsfile`. Configure a
+Jenkins **Secret File** credential containing a GCP service-account JSON key
+and an existing GCS bucket for remote Terraform state. The pipeline stores state
+under `<prefix>/<environment>` and requires manual approval before applying.
+
 Development uses a single-zone database and scale-to-zero Cloud Run services.
 Production uses a regional Cloud SQL instance and minimum Cloud Run instances.
 
