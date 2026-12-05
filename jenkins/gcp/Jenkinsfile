@@ -4,7 +4,7 @@ pipeline {
     parameters {
         choice(
             name: 'ENVIRONMENT',
-            choices: ['dev', 'qa' 'prod'],
+            choices: ['dev', 'qa','prod'],
             description: 'Terraform parameter environment to deploy'
         )
         string(
